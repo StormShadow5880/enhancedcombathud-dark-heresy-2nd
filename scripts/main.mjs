@@ -122,46 +122,20 @@ function defineHud(CoreHUD) {
     }
 
     /**
-     * Submenu tile: one tile that opens a panel with many buttons (psychic powers, the long list of combat actions). Needs Argon's
-     * button panels; without them the buttons are shown flat (submenuOrFlat). NOT VERIFIED against the Argon version: names follow the Argon API.
+     * Submenu tile: one tile that opens a panel with many buttons (psychic powers, the long list of combat actions). Built after the sources of
+     * Argon's ButtonPanelButton (`_getPanel()`, no `getPanel()`) and ButtonPanel (constructor `{ buttons, id }`). Without those classes the
+     * buttons are shown flat (submenuOrFlat).
      */
     const ButtonPanel = ARGON.MAIN.BUTTON_PANELS?.ButtonPanel;
     const PanelButton = ARGON.MAIN.BUTTONS?.ButtonPanelButton;
     const canSubmenu = !!(ButtonPanel && PanelButton);
-    let SubButton = null;
     let SubmenuTile = null;
     if (canSubmenu) {
-        SubButton = class DHSubButton extends PanelButton {
-            constructor({ label, icon, run, kind }) {
-                super();
-                this._dh = { label, icon, run, kind };
-                addKind(this, kind);
-            }
-            get classes() {
-                return [...(super.classes ?? []), 'dh-btn', ...(this._dh?.kind ? [`dh-btn--${this._dh.kind}`] : [])];
-            }
-            get label() {
-                return this._dh?.label;
-            }
-            get icon() {
-                return this._dh?.icon;
-            }
-            async _onLeftClick() {
-                await this._dh.run();
-            }
-        };
-        const Submenu = class DHSubmenu extends ButtonPanel {
-            constructor(buttons) {
-                super();
-                this._dhButtons = buttons;
-            }
+        class DHSubmenu extends ButtonPanel {
             get classes() {
                 return [...(super.classes ?? []), 'dh-submenu'];
             }
-            async _getButtons() {
-                return this._dhButtons;
-            }
-        };
+        }
         SubmenuTile = class DHSubmenuTile extends PanelButton {
             constructor({ label, icon, kind, entries }) {
                 super();
@@ -177,12 +151,9 @@ function defineHud(CoreHUD) {
             get icon() {
                 return this._dh?.icon;
             }
-            get hasContents() {
-                return true;
-            }
-            async getPanel() {
+            async _getPanel() {
                 const { entries, kind } = this._dh;
-                return new Submenu(entries.map((e) => new SubButton({ ...e, kind })));
+                return new DHSubmenu({ buttons: entries.map((e) => new DHButton({ ...e, kind })) });
             }
         };
     }
