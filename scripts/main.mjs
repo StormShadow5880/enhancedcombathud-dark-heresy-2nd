@@ -184,7 +184,7 @@ function defineHud(CoreHUD) {
     const withoutCounters = (cls) => Object.defineProperties(cls.prototype, Object.getOwnPropertyDescriptors(noCounters)) && cls;
     // own class on the panel for the look (styles/argon.css)
     // `isEmpty(actor)`: the panel gets the class dh-empty and is hidden by the stylesheet (a character without psychic powers shows no such panel)
-    const withPanelClass = (cls, isEmpty = () => false, extra = null) => {
+    const withPanelClass = (cls, isEmpty = () => false, extra = null, ownCounters = false) => {
         Object.defineProperty(cls.prototype, 'classes', {
             configurable: true,
             get() {
@@ -192,7 +192,7 @@ function defineHud(CoreHUD) {
                 return [...base, 'dh-panel', ...(extra ? [extra] : []), ...(this.actor && isEmpty(this.actor) ? ['dh-empty'] : [])];
             },
         });
-        return withoutCounters(cls);
+        return ownCounters ? cls : withoutCounters(cls);
     };
 
     /** Weapon sets of Argon are not used (the weapon panel lists the drawn weapons); the base class needs these methods */
@@ -225,6 +225,15 @@ function defineHud(CoreHUD) {
     }
 
     class DHReactionPanel extends ARGON.MAIN.ActionPanel {
+        // Argon's pips: Reactions of this round (1 outside of a combat)
+        get maxActions() {
+            const r = hud()?.account(this.actor)?.reaction;
+            return r?.inCombat ? Math.max(1, r.total) : 1;
+        }
+        get currentActions() {
+            const r = hud()?.account(this.actor)?.reaction;
+            return r?.inCombat ? r.left : 1;
+        }
         get label() {
             const base = tr('DH2ARGON.Panel.Reactions');
             const r = hud()?.account(this.actor)?.reaction;
@@ -250,6 +259,14 @@ function defineHud(CoreHUD) {
     };
 
     class DHActionsPanel extends ARGON.MAIN.ActionPanel {
+        // Argon's pips: the Half Actions of the turn (2 outside of the own turn)
+        get maxActions() {
+            return hud()?.account(this.actor)?.size ?? 2;
+        }
+        get currentActions() {
+            const a = hud()?.account(this.actor);
+            return a?.enabled && a.active ? Math.max(0, a.remaining) : this.maxActions;
+        }
         get label() {
             const base = tr('DH2ARGON.Panel.Actions');
             const t = accountText(this.actor);
@@ -288,15 +305,20 @@ function defineHud(CoreHUD) {
         };
     }
 
+    // the action account and the Reactions live in flags of the combatant: redraw the HUD when they change
+    const refresh = foundry.utils.debounce(() => ui.ARGON?.refresh?.(), 150);
+    Hooks.on('updateCombatant', refresh);
+    Hooks.on('updateCombat', refresh);
+
     CoreHUD.defineSupportedActorTypes(SUPPORTED_ACTOR_TYPES);
     CoreHUD.definePortraitPanel(DHPortraitPanel);
     CoreHUD.defineDrawerPanel(DHDrawerPanel);
     const panels = [
         withPanelClass(DHWeaponPanel, (a) => !weaponList(a.items).length),
         withPanelClass(DHPsychicPanel, (a) => !psychicPowerList(a.items).length),
-        withPanelClass(DHReactionPanel),
+        withPanelClass(DHReactionPanel, () => false, null, true),
     ];
-    if (hud()) panels.splice(2, 0, ...(canSubmenu ? [withPanelClass(DHActionsPanel, () => false, 'dh-panel--actions')] : [flatActionPanel('half'), flatActionPanel('full')]));
+    if (hud()) panels.splice(2, 0, ...(canSubmenu ? [withPanelClass(DHActionsPanel, () => false, 'dh-panel--actions', true)] : [flatActionPanel('half'), flatActionPanel('full')]));
     CoreHUD.defineMainPanels(panels);
     CoreHUD.defineMovementHud(hud() ? MovementHud : null);
     CoreHUD.defineWeaponSets(DHWeaponSets);
