@@ -1,141 +1,118 @@
 /*
- * Dark Heresy 2e look for Argon - Combat HUD (CSS only; no image assets yet).
- * The panels and buttons of this module carry their own classes (dh-panel, dh-btn and a kind), set in scripts/main.mjs, so the tiles do not
- * depend on Argon's internal class names. The selectors for Argon's own parts (root, portrait, banner titles) are NOT verified.
+ * Dark Heresy 2e look for Argon - Combat HUD. Selectors follow the real markup of Argon (root #core-hud, scaled by Argon with
+ * transform: scale(...), so every pixel value below is "unscaled": about 2.2 times the size on screen).
+ * Panels and buttons of this module also carry their own classes (dh-panel, dh-btn, dh-btn--<kind>), set in scripts/main.mjs.
  */
-#enhancedcombathud {
-    --dh-bg: #15100d;
-    --dh-bg-2: #231a14;
+#core-hud {
     --dh-bronze: #a7824a;
     --dh-bronze-dark: #5b4426;
     --dh-cream: #efe4cc;
     --dh-red: #7b1f1f;
-    --dh-red-dark: #3d0f10;
-    --dh-purple: #3b2650;
-    --dh-purple-edge: #9a73c9;
     --dh-blue: #2fa8e8;
 }
 
-/* one dark bar behind the whole HUD */
-#enhancedcombathud::before {
+/* one continuous textured bar behind everything (portrait, drawer button, movement, groups) */
+#core-hud::before {
     content: '';
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 190px;
-    background: linear-gradient(to top, rgba(10, 7, 5, 0.94) 0%, rgba(10, 7, 5, 0.9) 65%, rgba(10, 7, 5, 0) 100%);
-    border-top: 2px solid var(--dh-bronze-dark);
-    box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(167, 130, 74, 0.35);
+    position: absolute;
+    inset: -52px -52px -40px -52px;
+    z-index: -1;
+    box-sizing: border-box;
+    background: #120d0a;
+    border: 46px solid transparent;
+    border-image: url('../assets/frames/panel.png') 34 fill / 46px / 0 stretch;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
     pointer-events: none;
 }
 
-/* the group (panel): textured background in a nine-slice frame (assets/frames/panel.png) */
-#enhancedcombathud .dh-panel {
-    position: relative;
-    box-sizing: border-box;
-    background: transparent;
-    border: 12px solid transparent;
-    border-image: url('../assets/frames/panel.png') 34 fill / 12px / 0 stretch;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
-}
-
-/* the imperial ornament sits on top of the actions group */
-#enhancedcombathud .dh-panel--actions::before {
+/* the imperial ornament sits in the middle of the upper edge of the bar */
+#core-hud::after {
     content: '';
     position: absolute;
     left: 50%;
-    top: -64px;
-    width: 140px;
-    height: 67px;
-    z-index: 2;
+    top: -150px;
+    width: 340px;
+    height: 164px;
     transform: translateX(-50%);
     background: url('../assets/frames/ornament.png') center / contain no-repeat;
     pointer-events: none;
+    z-index: 3;
 }
 
-/* the banner under each group: dark red plaque (assets/frames/banner.png), cream capitals */
-#enhancedcombathud .dh-panel [class*='title'],
-#enhancedcombathud .dh-panel [class*='label'] {
+/* a group of tiles */
+#core-hud .actions-container.dh-panel {
     box-sizing: border-box;
-    background: #3d0f10;
-    border: 0 solid transparent;
-    border-width: 0 14px;
-    border-image: url('../assets/frames/banner.png') 0 36 fill / 0 14px / 0 stretch;
-    color: var(--dh-cream);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-shadow: 0 1px 2px #000;
+    background: transparent;
+    border: 26px solid transparent;
+    border-image: url('../assets/frames/panel.png') 34 fill / 26px / 0 stretch;
 }
 
-/* one tile: nine-slice frame (assets/frames/button.png) on a dark ground */
-#enhancedcombathud .dh-btn {
+/* one tile: nine-slice frame on a dark ground, the icon is the inline background image of Argon */
+#core-hud .action-element.dh-btn {
     box-sizing: border-box;
-    background: linear-gradient(to bottom, #2a2018, #140f0b);
-    border: 10px solid transparent;
-    border-image: url('../assets/frames/button.png') 20 fill / 10px / 0 stretch;
-    color: var(--dh-cream);
-    text-transform: uppercase;
-}
-#enhancedcombathud .dh-btn:hover {
-    filter: brightness(1.25) drop-shadow(0 0 6px rgba(225, 194, 126, 0.6));
-}
-#enhancedcombathud .dh-btn--psychic {
-    background: linear-gradient(to bottom, #3b2650, #22132f);
-    border-image: url('../assets/frames/psychic.png') 20 fill / 10px / 0 stretch;
-}
-#enhancedcombathud .dh-btn--reaction {
-    background: linear-gradient(to bottom, #33241d, #1b1310);
-}
-#enhancedcombathud .dh-btn img {
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
-    object-fit: contain;
-}
-
-/* movement squares */
-#enhancedcombathud [class*='movement'] [class*='box'],
-#enhancedcombathud [class*='movement'] [class*='cell'] {
-    background: var(--dh-blue);
-    box-shadow: 0 0 6px rgba(47, 168, 232, 0.7);
-}
-
-/* frame around the portrait (assets/frames/portrait.png) */
-#enhancedcombathud .portrait-hud {
-    position: relative;
-}
-#enhancedcombathud .portrait-hud::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
+    background-color: #1a130e;
+    background-origin: content-box;
     border: 22px solid transparent;
-    border-image: url('../assets/frames/portrait.png') 50 / 22px / 0 stretch;
-    box-sizing: border-box;
-    pointer-events: none;
+    border-image: url('../assets/frames/button.png') 20 fill / 22px / 0 stretch;
+    border-radius: 0;
 }
-
-/* names must not be cut off in the portrait */
-#enhancedcombathud .portrait-hud .portrait-name,
-#enhancedcombathud .portrait-hud .name {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    line-height: 1.1;
+#core-hud .action-element.dh-btn--psychic {
+    background-color: #2a1a3b;
+    border-image: url('../assets/frames/psychic.png') 20 fill / 22px / 0 stretch;
+}
+#core-hud .action-element.dh-btn--reaction {
+    background-color: #241913;
+}
+#core-hud .action-element.dh-btn:hover {
+    filter: brightness(1.25) drop-shadow(0 0 10px rgba(225, 194, 126, 0.6));
+}
+#core-hud .action-element.dh-btn .action-element-title {
     color: var(--dh-cream);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-shadow: 0 2px 3px #000;
 }
 
 /* a group without content (no psychic powers, no drawn weapon) is not shown at all */
-#enhancedcombathud .dh-panel.dh-empty {
+#core-hud .actions-container.dh-panel.dh-empty {
     display: none;
 }
 
-/* the opened submenu */
-#enhancedcombathud .dh-submenu {
+/* the opened submenu (a panel of Argon's button panels) */
+#core-hud .dh-submenu,
+.dh-submenu {
     box-sizing: border-box;
-    background: transparent;
-    border: 12px solid transparent;
-    border-image: url('../assets/frames/panel.png') 34 fill / 12px / 0 stretch;
+    background: #17110d;
+    border: 26px solid transparent;
+    border-image: url('../assets/frames/panel.png') 34 fill / 26px / 0 stretch;
+}
+
+/* portrait: frame on top, stat blocks as dark boxes */
+#core-hud .portrait-hud {
+    position: relative;
+}
+#core-hud .portrait-hud::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    box-sizing: border-box;
+    border: 46px solid transparent;
+    border-image: url('../assets/frames/portrait.png') 50 / 46px / 0 stretch;
+    pointer-events: none;
+}
+#core-hud .portrait-hud .player-name {
+    white-space: normal;
+    line-height: 1.1;
+    color: var(--dh-cream);
+}
+#core-hud .portrait-hud .portrait-stat-block:not(.player-details) {
+    background: rgba(12, 8, 6, 0.88);
+    border: 2px solid var(--dh-bronze-dark);
+    color: var(--dh-cream);
+}
+
+/* movement squares */
+#core-hud .movement-space {
+    background: var(--dh-blue);
+    box-shadow: 0 0 10px rgba(47, 168, 232, 0.75);
 }
