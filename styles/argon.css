@@ -158,3 +158,8 @@ body:has(.features-container.show) #core-hud::after {
 .features-container.dh-submenu.show .action-element {
     pointer-events: auto !important;
 }
+
+/* larger tiles: the groups fill the bar better (zoom scales the groups with their text) */
+#core-hud .action-hud {
+    zoom: 1.35;
+}
