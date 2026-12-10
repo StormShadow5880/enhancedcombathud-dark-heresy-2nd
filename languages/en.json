@@ -1,7 +1,21 @@
 {
   "DH2ARGON": {
-    "Stat": { "wounds": "Wounds", "fate": "Fate", "fatigue": "Fatigue" },
-    "Drawer": { "Title": "Skills and characteristics", "Characteristics": "Characteristics", "Skills": "Skills" },
-    "Panel": { "Weapons": "Weapons", "Psychic": "Psychic powers", "Reactions": "Reactions" }
+    "Stat": {
+      "wounds": "Wounds",
+      "fate": "Fate",
+      "fatigue": "Fatigue"
+    },
+    "Drawer": {
+      "Title": "Skills and characteristics",
+      "Characteristics": "Characteristics",
+      "Skills": "Skills"
+    },
+    "Panel": {
+      "Weapons": "Weapons",
+      "Psychic": "Psychic powers",
+      "Reactions": "Reactions",
+      "Half": "Half Actions",
+      "Full": "Full Actions"
+    }
   }
 }

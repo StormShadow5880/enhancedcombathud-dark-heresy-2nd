@@ -2,7 +2,9 @@
 
 Adapter module for [Argon - Combat HUD](https://foundryvtt.com/packages/enhancedcombathud) and the Foundry system `dark-heresy-2nd` (Dark Maledictum). Argon Core looks for a module with exactly this id (`enhancedcombathud-dark-heresy-2nd`).
 
-Shows a portrait (Wounds, Fate, Fatigue), a drawer with characteristics and skills, and panels for drawn weapons, psychic powers and reactions (Dodge/Parry). Clicks call the existing roll methods of the actor; Argon's own action counters are not used.
+Needs the system version with `game.dh.hud` (Half/Full action panels and the movement bar use it; without it these two parts are left out).
+
+Shows a portrait (Wounds, Fate, Fatigue), a drawer with characteristics and skills, and panels for drawn weapons, psychic powers, Half and Full combat actions (taken from the action account of the system) and reactions (Dodge/Parry), a movement bar (full move) and a dark HUD background (`styles/argon.css`). Clicks call the existing roll methods of the actor; Argon's own action counters are not used.
 
 ## Install
 Copy this folder to `Data/modules/enhancedcombathud-dark-heresy-2nd`, enable it together with Argon Core.

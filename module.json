@@ -3,18 +3,50 @@
   "title": "Argon - Combat HUD (DARK-HERESY-2ND)",
   "description": "Dark Heresy 2nd Edition (Dark Maledictum) adapter for Argon - Combat HUD: portrait, skills and characteristics drawer, weapon, psychic power and reaction panels.",
   "version": "0.1.0",
-  "compatibility": { "minimum": 13, "verified": "14" },
-  "authors": [{ "name": "Gabor Kovacs", "url": "https://github.com/StormShadow5880" }],
-  "esmodules": ["scripts/main.mjs"],
+  "compatibility": {
+    "minimum": 13,
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Gabor Kovacs",
+      "url": "https://github.com/StormShadow5880"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
   "languages": [
-    { "lang": "en", "name": "English", "path": "languages/en.json" },
-    { "lang": "de", "name": "Deutsch", "path": "languages/de.json" }
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "languages/en.json"
+    },
+    {
+      "lang": "de",
+      "name": "Deutsch",
+      "path": "languages/de.json"
+    }
   ],
   "relationships": {
-    "systems": [{ "id": "dark-heresy-2nd", "type": "system", "compatibility": {} }],
-    "requires": [{ "id": "enhancedcombathud", "type": "module" }]
+    "systems": [
+      {
+        "id": "dark-heresy-2nd",
+        "type": "system",
+        "compatibility": {}
+      }
+    ],
+    "requires": [
+      {
+        "id": "enhancedcombathud",
+        "type": "module"
+      }
+    ]
   },
   "url": "https://github.com/StormShadow5880/enhancedcombathud-dark-heresy-2nd",
   "manifest": "https://github.com/StormShadow5880/enhancedcombathud-dark-heresy-2nd/releases/latest/download/module.json",
-  "download": "https://github.com/StormShadow5880/enhancedcombathud-dark-heresy-2nd/releases/latest/download/module.zip"
+  "download": "https://github.com/StormShadow5880/enhancedcombathud-dark-heresy-2nd/releases/latest/download/module.zip",
+  "styles": [
+    "styles/argon.css"
+  ]
 }

@@ -15,6 +15,12 @@ import {
 
 const tr = (key) => game.i18n.localize(key);
 
+/** Interface of the system (game.dh.hud); missing in an older system version */
+const hud = () => game.dh?.hud ?? null;
+
+const STAT_COLORS = { wounds: '#c0392b', fate: '#d4a017', fatigue: '#7f8c9b' };
+const ICON = { psychic: 'icons/svg/lightning.svg', half: 'icons/svg/upgrade.svg', full: 'icons/svg/combat.svg', reaction: 'icons/svg/shield.svg' };
+
 export const ARGON_MODULE_ID = 'enhancedcombathud';
 
 Hooks.on('argonInit', (CoreHUD) => {
@@ -46,7 +52,7 @@ function defineHud(CoreHUD) {
 
         async getStatBlocks() {
             return portraitStats(this.actor?.system).map((s) => [
-                { text: tr(`DH2ARGON.Stat.${s.key}`) },
+                { text: tr(`DH2ARGON.Stat.${s.key}`), color: STAT_COLORS[s.key] },
                 { text: s.max ? `${s.value} / ${s.max}` : `${s.value}` },
             ]);
         }
@@ -144,26 +150,58 @@ function defineHud(CoreHUD) {
             return tr('DH2ARGON.Panel.Psychic');
         }
         async _getButtons() {
-            return itemButtons(this.actor, psychicPowerList(this.actor.items));
+            return itemButtons(this.actor, psychicPowerList(this.actor.items).map((p) => ({ ...p, img: ICON.psychic })));
         }
     }
 
     class DHReactionPanel extends ARGON.MAIN.ActionPanel {
         get label() {
-            return tr('DH2ARGON.Panel.Reactions');
+            const base = tr('DH2ARGON.Panel.Reactions');
+            const r = hud()?.account(this.actor)?.reaction;
+            return r?.inCombat ? `${base} (${r.left}/${r.total})` : base;
         }
         async _getButtons() {
             const actor = this.actor;
             return REACTION_SKILLS.filter((k) => actor.system?.skills?.[k]).map(
-                (k) => new DHButton({ label: actor.system.skills[k].label, icon: 'icons/svg/shield.svg', run: () => actor.rollSkill(k) }),
+                (k) => new DHButton({ label: actor.system.skills[k].label, icon: ICON.reaction, run: () => actor.rollSkill(k) }),
             );
         }
+    }
+
+    /** One panel per kind of action: the buttons take the action from the action account of the system (game.dh.hud) */
+    const actionPanel = (kind) => {
+        class DHActionsPanel extends ARGON.MAIN.ActionPanel {
+            get label() {
+                const base = tr(`DH2ARGON.Panel.${kind === 'half' ? 'Half' : 'Full'}`);
+                const a = kind === 'half' ? hud()?.account(this.actor) : null;
+                return a?.enabled && a.active ? `${base} · ${a.text}` : base;
+            }
+            async _getButtons() {
+                const list = hud()?.actions()?.[kind] ?? [];
+                return list.map((a) => new DHButton({ label: a.name, icon: ICON[kind], run: () => hud().takeAction(this.actor, a.name) }));
+            }
+        }
+        return withoutCounters(DHActionsPanel);
+    };
+
+    /** Movement bar: the full move in metres, shown in grid squares */
+    let MovementHud = null;
+    if (ARGON.MovementHud) {
+        MovementHud = class DHMovementHud extends ARGON.MovementHud {
+            get movementMax() {
+                const m = hud()?.movement(this.actor);
+                const unit = canvas.scene?.dimensions?.distance || 1;
+                return m ? Math.floor(m.full / unit) : 0;
+            }
+        };
     }
 
     CoreHUD.defineSupportedActorTypes(SUPPORTED_ACTOR_TYPES);
     CoreHUD.definePortraitPanel(DHPortraitPanel);
     CoreHUD.defineDrawerPanel(DHDrawerPanel);
-    CoreHUD.defineMainPanels([withoutCounters(DHWeaponPanel), withoutCounters(DHPsychicPanel), withoutCounters(DHReactionPanel)]);
-    CoreHUD.defineMovementHud(null);
+    const panels = [withoutCounters(DHWeaponPanel), withoutCounters(DHPsychicPanel), withoutCounters(DHReactionPanel)];
+    if (hud()) panels.splice(2, 0, actionPanel('half'), actionPanel('full'));
+    CoreHUD.defineMainPanels(panels);
+    CoreHUD.defineMovementHud(hud() ? MovementHud : null);
     CoreHUD.defineWeaponSets(DHWeaponSets);
 }

@@ -1,0 +1,37 @@
+/* Dark Heresy 2e look for Argon - Combat HUD. The selectors follow Argon's root element; not verified in every Argon version. */
+#enhancedcombathud {
+    --dh-hud-bg: rgba(14, 10, 10, 0.82);
+    --dh-hud-accent: #b5341f;
+    --dh-hud-gold: #c9a24a;
+}
+
+/* a dark bar behind the whole HUD so it reads as one unit */
+#enhancedcombathud::before {
+    content: '';
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 170px;
+    background: linear-gradient(to top, var(--dh-hud-bg) 0%, var(--dh-hud-bg) 70%, rgba(14, 10, 10, 0) 100%);
+    border-top: 2px solid var(--dh-hud-accent);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+}
+
+#enhancedcombathud .portrait-hud,
+#enhancedcombathud .actions-container,
+#enhancedcombathud .ech-drawer {
+    border: 1px solid var(--dh-hud-gold);
+    background-color: var(--dh-hud-bg);
+}
+
+/* long names must not be cut off in the portrait */
+#enhancedcombathud .portrait-hud .portrait-name,
+#enhancedcombathud .portrait-hud .name {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.1;
+    font-size: 0.95em;
+}
