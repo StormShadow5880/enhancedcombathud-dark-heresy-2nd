@@ -121,6 +121,14 @@ function defineHud(CoreHUD) {
     };
     const withoutCounters = (cls) => Object.defineProperties(cls.prototype, Object.getOwnPropertyDescriptors(noCounters)) && cls;
 
+    /** Weapon sets of Argon are not used (the weapon panel lists the drawn weapons); the base class needs these methods */
+    class DHWeaponSets extends ARGON.WeaponSets {
+        async getDefaultSets() {
+            return { 1: { primary: null, secondary: null }, 2: { primary: null, secondary: null }, 3: { primary: null, secondary: null } };
+        }
+        async _onSetChange() {}
+    }
+
     class DHWeaponPanel extends ARGON.MAIN.ActionPanel {
         get label() {
             return tr('DH2ARGON.Panel.Weapons');
