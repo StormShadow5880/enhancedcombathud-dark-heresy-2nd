@@ -39,7 +39,7 @@ jobs:
           NODE
 
       - name: Package module
-        run: zip -r module.zip module.json scripts languages styles README.md
+        run: zip -r module.zip module.json scripts languages styles assets README.md
 
       - name: Upload release assets
         env:

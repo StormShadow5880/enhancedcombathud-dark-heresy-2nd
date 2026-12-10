@@ -19,7 +19,14 @@ const tr = (key) => game.i18n.localize(key);
 const hud = () => game.dh?.hud ?? null;
 
 const STAT_COLORS = { wounds: '#c0392b', fate: '#d4a017', fatigue: '#7f8c9b' };
-const ICON = { psychic: 'icons/svg/lightning.svg', half: 'icons/svg/upgrade.svg', full: 'icons/svg/combat.svg', reaction: 'icons/svg/shield.svg' };
+const ASSETS = 'modules/enhancedcombathud-dark-heresy-2nd/assets/icons';
+const ICON = {
+    psychic: `${ASSETS}/psychic.png`,
+    half: `${ASSETS}/half.png`,
+    full: `${ASSETS}/full.png`,
+    dodge: `${ASSETS}/dodge.png`,
+    parry: `${ASSETS}/parry.png`,
+};
 
 export const ARGON_MODULE_ID = 'enhancedcombathud';
 
@@ -200,12 +207,12 @@ function defineHud(CoreHUD) {
     const withoutCounters = (cls) => Object.defineProperties(cls.prototype, Object.getOwnPropertyDescriptors(noCounters)) && cls;
     // own class on the panel for the look (styles/argon.css)
     // `isEmpty(actor)`: the panel gets the class dh-empty and is hidden by the stylesheet (a character without psychic powers shows no such panel)
-    const withPanelClass = (cls, isEmpty = () => false) => {
+    const withPanelClass = (cls, isEmpty = () => false, extra = null) => {
         Object.defineProperty(cls.prototype, 'classes', {
             configurable: true,
             get() {
                 const base = Reflect.get(Object.getPrototypeOf(cls.prototype), 'classes', this) ?? ['actions-container'];
-                return [...base, 'dh-panel', ...(this.actor && isEmpty(this.actor) ? ['dh-empty'] : [])];
+                return [...base, 'dh-panel', ...(extra ? [extra] : []), ...(this.actor && isEmpty(this.actor) ? ['dh-empty'] : [])];
             },
         });
         return withoutCounters(cls);
@@ -235,7 +242,7 @@ function defineHud(CoreHUD) {
         }
         async _getButtons() {
             const actor = this.actor;
-            const entries = psychicPowerList(actor.items).map((p) => ({ label: p.name, icon: ICON.psychic, run: () => actor.rollItem(p.id) }));
+            const entries = psychicPowerList(actor.items).map((p) => ({ label: p.name, icon: p.img || ICON.psychic, run: () => actor.rollItem(p.id) }));
             return entries.length ? submenuOrFlat({ label: tr('DH2ARGON.Panel.Psychic'), icon: ICON.psychic, kind: 'psychic', entries }) : [];
         }
     }
@@ -249,7 +256,7 @@ function defineHud(CoreHUD) {
         async _getButtons() {
             const actor = this.actor;
             return REACTION_SKILLS.filter((k) => actor.system?.skills?.[k]).map(
-                (k) => new DHButton({ label: actor.system.skills[k].label, icon: ICON.reaction, kind: 'reaction', run: () => actor.rollSkill(k) }),
+                (k) => new DHButton({ label: actor.system.skills[k].label, icon: ICON[k] ?? ICON.dodge, kind: 'reaction', run: () => actor.rollSkill(k) }),
             );
         }
     }
@@ -312,7 +319,7 @@ function defineHud(CoreHUD) {
         withPanelClass(DHPsychicPanel, (a) => !psychicPowerList(a.items).length),
         withPanelClass(DHReactionPanel),
     ];
-    if (hud()) panels.splice(2, 0, ...(canSubmenu ? [withPanelClass(DHActionsPanel)] : [flatActionPanel('half'), flatActionPanel('full')]));
+    if (hud()) panels.splice(2, 0, ...(canSubmenu ? [withPanelClass(DHActionsPanel, () => false, 'dh-panel--actions')] : [flatActionPanel('half'), flatActionPanel('full')]));
     CoreHUD.defineMainPanels(panels);
     CoreHUD.defineMovementHud(hud() ? MovementHud : null);
     CoreHUD.defineWeaponSets(DHWeaponSets);
