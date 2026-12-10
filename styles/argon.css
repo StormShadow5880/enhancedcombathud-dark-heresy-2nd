@@ -135,14 +135,20 @@ body:has(.features-container.show) #core-hud::after {
     box-shadow: 0 0 10px rgba(47, 168, 232, 0.75);
 }
 
-/* the submenu appears at once instead of flying in from the bottom edge: only the opacity is animated */
+/*
+ * The submenu appears at once instead of flying in from the bottom edge: only the opacity is animated. When it closes it stays clickable for a
+ * moment (visibility switches late), because Argon collapses the panels on the mouse press and the buttons react on the mouse release.
+ */
 .features-container.dh-submenu {
-    transition: opacity 0.15s ease !important;
+    transition: opacity 0.15s ease, visibility 0s linear 0.6s !important;
 }
 .features-container.dh-submenu:not(.show) {
     opacity: 0;
-    pointer-events: none;
+    visibility: hidden;
 }
 .features-container.dh-submenu.show {
     opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.15s ease, visibility 0s !important;
 }
