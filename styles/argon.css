@@ -152,3 +152,9 @@ body:has(.features-container.show) #core-hud::after {
     pointer-events: auto;
     transition: opacity 0.15s ease, visibility 0s !important;
 }
+
+/* the tiles inside an opened submenu must catch the clicks themselves (otherwise they fall through to the map) */
+.features-container.dh-submenu.show,
+.features-container.dh-submenu.show .action-element {
+    pointer-events: auto !important;
+}
