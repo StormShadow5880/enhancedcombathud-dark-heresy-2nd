@@ -94,6 +94,9 @@ function defineHud(CoreHUD) {
         }
     }
 
+    /** Argon builds the element (and reads `classes`) inside its constructor, before our data exists: add the kind class afterwards */
+    const addKind = (button, kind) => button.element?.classList?.add(`dh-btn--${kind}`);
+
     const Button = ARGON.MAIN.BUTTONS.ActionButton ?? ARGON.MAIN.BUTTONS.ButtonPanelButton;
 
     /** One button that runs `run()` when clicked */
@@ -101,16 +104,17 @@ function defineHud(CoreHUD) {
         constructor({ label, icon, run, kind = 'action' }) {
             super();
             this._dh = { label, icon, run, kind };
+            addKind(this, kind);
         }
         // own classes for the look (styles/argon.css); the Argon classes stay
         get classes() {
-            return [...(super.classes ?? []), 'dh-btn', `dh-btn--${this._dh.kind}`];
+            return [...(super.classes ?? []), 'dh-btn', ...(this._dh?.kind ? [`dh-btn--${this._dh.kind}`] : [])];
         }
         get label() {
-            return this._dh.label;
+            return this._dh?.label;
         }
         get icon() {
-            return this._dh.icon;
+            return this._dh?.icon;
         }
         async _onLeftClick() {
             await this._dh.run();
@@ -131,15 +135,16 @@ function defineHud(CoreHUD) {
             constructor({ label, icon, run, kind }) {
                 super();
                 this._dh = { label, icon, run, kind };
+                addKind(this, kind);
             }
             get classes() {
-                return [...(super.classes ?? []), 'dh-btn', `dh-btn--${this._dh.kind}`];
+                return [...(super.classes ?? []), 'dh-btn', ...(this._dh?.kind ? [`dh-btn--${this._dh.kind}`] : [])];
             }
             get label() {
-                return this._dh.label;
+                return this._dh?.label;
             }
             get icon() {
-                return this._dh.icon;
+                return this._dh?.icon;
             }
             async _onLeftClick() {
                 await this._dh.run();
@@ -161,15 +166,16 @@ function defineHud(CoreHUD) {
             constructor({ label, icon, kind, entries }) {
                 super();
                 this._dh = { label, icon, kind, entries };
+                addKind(this, kind);
             }
             get classes() {
-                return [...(super.classes ?? []), 'dh-btn', 'dh-btn--menu', `dh-btn--${this._dh.kind}`];
+                return [...(super.classes ?? []), 'dh-btn', 'dh-btn--menu', ...(this._dh?.kind ? [`dh-btn--${this._dh.kind}`] : [])];
             }
             get label() {
-                return this._dh.label;
+                return this._dh?.label;
             }
             get icon() {
-                return this._dh.icon;
+                return this._dh?.icon;
             }
             get hasContents() {
                 return true;
