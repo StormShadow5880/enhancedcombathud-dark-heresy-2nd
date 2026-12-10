@@ -11,6 +11,12 @@
     --dh-blue: #2fa8e8;
 }
 
+/* the HUD is as wide as its content (Argon sets a fixed width inline) */
+#core-hud {
+    width: max-content !important;
+    max-width: none;
+}
+
 /* one continuous textured bar behind everything (portrait, drawer button, movement, groups) */
 #core-hud::before {
     content: '';
