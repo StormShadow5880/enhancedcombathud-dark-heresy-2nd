@@ -110,6 +110,74 @@ function defineHud(CoreHUD) {
         }
     }
 
+    /**
+     * Submenu tile: one tile that opens a panel with many buttons (psychic powers, the long list of combat actions). Needs Argon's
+     * button panels; without them the buttons are shown flat (submenuOrFlat). NOT VERIFIED against the Argon version: names follow the Argon API.
+     */
+    const ButtonPanel = ARGON.MAIN.BUTTON_PANELS?.ButtonPanel;
+    const PanelButton = ARGON.MAIN.BUTTONS?.ButtonPanelButton;
+    const canSubmenu = !!(ButtonPanel && PanelButton);
+    let SubButton = null;
+    let SubmenuTile = null;
+    if (canSubmenu) {
+        SubButton = class DHSubButton extends PanelButton {
+            constructor({ label, icon, run, kind }) {
+                super();
+                this._dh = { label, icon, run, kind };
+            }
+            get classes() {
+                return [...(super.classes ?? []), 'dh-btn', `dh-btn--${this._dh.kind}`];
+            }
+            get label() {
+                return this._dh.label;
+            }
+            get icon() {
+                return this._dh.icon;
+            }
+            async _onLeftClick() {
+                await this._dh.run();
+            }
+        };
+        const Submenu = class DHSubmenu extends ButtonPanel {
+            constructor(buttons) {
+                super();
+                this._dhButtons = buttons;
+            }
+            get classes() {
+                return [...(super.classes ?? []), 'dh-submenu'];
+            }
+            async _getButtons() {
+                return this._dhButtons;
+            }
+        };
+        SubmenuTile = class DHSubmenuTile extends PanelButton {
+            constructor({ label, icon, kind, entries }) {
+                super();
+                this._dh = { label, icon, kind, entries };
+            }
+            get classes() {
+                return [...(super.classes ?? []), 'dh-btn', 'dh-btn--menu', `dh-btn--${this._dh.kind}`];
+            }
+            get label() {
+                return this._dh.label;
+            }
+            get icon() {
+                return this._dh.icon;
+            }
+            get hasContents() {
+                return true;
+            }
+            async getPanel() {
+                const { entries, kind } = this._dh;
+                return new Submenu(entries.map((e) => new SubButton({ ...e, kind })));
+            }
+        };
+    }
+
+    /** entries: [{ label, icon, run }]. One tile with a submenu, or (without Argon's button panels) the buttons side by side */
+    const submenuOrFlat = ({ label, icon, kind, entries }) =>
+        canSubmenu ? [new SubmenuTile({ label, icon, kind, entries })] : entries.map((e) => new DHButton({ ...e, kind }));
+
     const itemButtons = (actor, list, kind) => list.map((i) => new DHButton({ label: i.name, icon: i.img, kind, run: () => actor.rollItem(i.id) }));
 
     /**
@@ -131,11 +199,13 @@ function defineHud(CoreHUD) {
     };
     const withoutCounters = (cls) => Object.defineProperties(cls.prototype, Object.getOwnPropertyDescriptors(noCounters)) && cls;
     // own class on the panel for the look (styles/argon.css)
-    const withPanelClass = (cls) => {
+    // `isEmpty(actor)`: the panel gets the class dh-empty and is hidden by the stylesheet (a character without psychic powers shows no such panel)
+    const withPanelClass = (cls, isEmpty = () => false) => {
         Object.defineProperty(cls.prototype, 'classes', {
             configurable: true,
             get() {
-                return [...(Reflect.get(Object.getPrototypeOf(cls.prototype), 'classes', this) ?? ['actions-container']), 'dh-panel'];
+                const base = Reflect.get(Object.getPrototypeOf(cls.prototype), 'classes', this) ?? ['actions-container'];
+                return [...base, 'dh-panel', ...(this.actor && isEmpty(this.actor) ? ['dh-empty'] : [])];
             },
         });
         return withoutCounters(cls);
@@ -164,7 +234,9 @@ function defineHud(CoreHUD) {
             return tr('DH2ARGON.Panel.Psychic');
         }
         async _getButtons() {
-            return itemButtons(this.actor, psychicPowerList(this.actor.items).map((p) => ({ ...p, img: ICON.psychic })), 'psychic');
+            const actor = this.actor;
+            const entries = psychicPowerList(actor.items).map((p) => ({ label: p.name, icon: ICON.psychic, run: () => actor.rollItem(p.id) }));
+            return entries.length ? submenuOrFlat({ label: tr('DH2ARGON.Panel.Psychic'), icon: ICON.psychic, kind: 'psychic', entries }) : [];
         }
     }
 
@@ -182,20 +254,42 @@ function defineHud(CoreHUD) {
         }
     }
 
-    /** One panel per kind of action: the buttons take the action from the action account of the system (game.dh.hud) */
-    const actionPanel = (kind) => {
-        class DHActionsPanel extends ARGON.MAIN.ActionPanel {
+    /**
+     * Combat actions: the buttons take the action from the action account of the system (game.dh.hud). With submenus: ONE panel with the
+     * tiles "Half Actions" and "Full Actions"; without: one flat panel per kind.
+     */
+    const actionEntries = (actor, kind) =>
+        (hud()?.actions()?.[kind] ?? []).map((a) => ({ label: a.name, icon: ICON[kind], run: () => hud().takeAction(actor, a.name) }));
+    const accountText = (actor) => {
+        const a = hud()?.account(actor);
+        return a?.enabled && a.active ? a.text : '';
+    };
+
+    class DHActionsPanel extends ARGON.MAIN.ActionPanel {
+        get label() {
+            const base = tr('DH2ARGON.Panel.Actions');
+            const t = accountText(this.actor);
+            return t ? `${base} · ${t}` : base;
+        }
+        async _getButtons() {
+            return ['half', 'full'].flatMap((kind) =>
+                submenuOrFlat({ label: tr(`DH2ARGON.Panel.${kind === 'half' ? 'Half' : 'Full'}`), icon: ICON[kind], kind, entries: actionEntries(this.actor, kind) }),
+            );
+        }
+    }
+
+    const flatActionPanel = (kind) => {
+        class DHFlatActionsPanel extends ARGON.MAIN.ActionPanel {
             get label() {
                 const base = tr(`DH2ARGON.Panel.${kind === 'half' ? 'Half' : 'Full'}`);
-                const a = kind === 'half' ? hud()?.account(this.actor) : null;
-                return a?.enabled && a.active ? `${base} · ${a.text}` : base;
+                const t = kind === 'half' ? accountText(this.actor) : '';
+                return t ? `${base} · ${t}` : base;
             }
             async _getButtons() {
-                const list = hud()?.actions()?.[kind] ?? [];
-                return list.map((a) => new DHButton({ label: a.name, icon: ICON[kind], kind, run: () => hud().takeAction(this.actor, a.name) }));
+                return actionEntries(this.actor, kind).map((e) => new DHButton({ ...e, kind }));
             }
         }
-        return withPanelClass(DHActionsPanel);
+        return withPanelClass(DHFlatActionsPanel);
     };
 
     /** Movement bar: the full move in metres, shown in grid squares */
@@ -213,8 +307,12 @@ function defineHud(CoreHUD) {
     CoreHUD.defineSupportedActorTypes(SUPPORTED_ACTOR_TYPES);
     CoreHUD.definePortraitPanel(DHPortraitPanel);
     CoreHUD.defineDrawerPanel(DHDrawerPanel);
-    const panels = [withPanelClass(DHWeaponPanel), withPanelClass(DHPsychicPanel), withPanelClass(DHReactionPanel)];
-    if (hud()) panels.splice(2, 0, actionPanel('half'), actionPanel('full'));
+    const panels = [
+        withPanelClass(DHWeaponPanel, (a) => !weaponList(a.items).length),
+        withPanelClass(DHPsychicPanel, (a) => !psychicPowerList(a.items).length),
+        withPanelClass(DHReactionPanel),
+    ];
+    if (hud()) panels.splice(2, 0, ...(canSubmenu ? [withPanelClass(DHActionsPanel)] : [flatActionPanel('half'), flatActionPanel('full')]));
     CoreHUD.defineMainPanels(panels);
     CoreHUD.defineMovementHud(hud() ? MovementHud : null);
     CoreHUD.defineWeaponSets(DHWeaponSets);

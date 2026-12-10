@@ -90,3 +90,19 @@
     line-height: 1.1;
     color: var(--dh-cream);
 }
+
+/* a group without content (no psychic powers, no drawn weapon) is not shown at all */
+#enhancedcombathud .dh-panel.dh-empty {
+    display: none;
+}
+
+/* the opened submenu */
+#enhancedcombathud .dh-submenu {
+    background: linear-gradient(to bottom, var(--dh-bg-2), var(--dh-bg));
+    border: 1px solid var(--dh-bronze);
+    border-radius: 4px;
+}
+#enhancedcombathud .dh-btn--menu {
+    border-style: double;
+    border-width: 3px;
+}
