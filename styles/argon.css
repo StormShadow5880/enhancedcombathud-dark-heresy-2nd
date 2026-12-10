@@ -22,6 +22,7 @@
     border: 46px solid transparent;
     border-image: url('../assets/frames/panel.png') 34 fill / 46px / 0 stretch;
     filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
+    opacity: 0.6;
     pointer-events: none;
 }
 
@@ -36,7 +37,18 @@
     transform: translateX(-50%);
     background: url('../assets/frames/ornament.png') center / contain no-repeat;
     pointer-events: none;
-    z-index: 3;
+    z-index: 0;
+    transition: opacity 0.15s ease;
+}
+
+/* the ornament steps aside while a submenu is open, so it never covers it */
+body:has(.features-container.show) #core-hud::after {
+    opacity: 0;
+}
+
+/* Argon's own weapon sets (the empty boxes above the portrait) are not used by this system */
+#core-hud .weapon-sets {
+    display: none;
 }
 
 /* a group of tiles */
@@ -115,4 +127,16 @@
 #core-hud .movement-space {
     background: var(--dh-blue);
     box-shadow: 0 0 10px rgba(47, 168, 232, 0.75);
+}
+
+/* the submenu appears at once instead of flying in from the bottom edge: only the opacity is animated */
+.features-container.dh-submenu {
+    transition: opacity 0.15s ease !important;
+}
+.features-container.dh-submenu:not(.show) {
+    opacity: 0;
+    pointer-events: none;
+}
+.features-container.dh-submenu.show {
+    opacity: 1;
 }
