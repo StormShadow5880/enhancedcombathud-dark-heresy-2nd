@@ -1,37 +1,92 @@
-/* Dark Heresy 2e look for Argon - Combat HUD. The selectors follow Argon's root element; not verified in every Argon version. */
+/*
+ * Dark Heresy 2e look for Argon - Combat HUD (CSS only; no image assets yet).
+ * The panels and buttons of this module carry their own classes (dh-panel, dh-btn and a kind), set in scripts/main.mjs, so the tiles do not
+ * depend on Argon's internal class names. The selectors for Argon's own parts (root, portrait, banner titles) are NOT verified.
+ */
 #enhancedcombathud {
-    --dh-hud-bg: rgba(14, 10, 10, 0.82);
-    --dh-hud-accent: #b5341f;
-    --dh-hud-gold: #c9a24a;
+    --dh-bg: #15100d;
+    --dh-bg-2: #231a14;
+    --dh-bronze: #a7824a;
+    --dh-bronze-dark: #5b4426;
+    --dh-cream: #efe4cc;
+    --dh-red: #7b1f1f;
+    --dh-red-dark: #3d0f10;
+    --dh-purple: #3b2650;
+    --dh-purple-edge: #9a73c9;
+    --dh-blue: #2fa8e8;
 }
 
-/* a dark bar behind the whole HUD so it reads as one unit */
+/* one dark bar behind the whole HUD */
 #enhancedcombathud::before {
     content: '';
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 170px;
-    background: linear-gradient(to top, var(--dh-hud-bg) 0%, var(--dh-hud-bg) 70%, rgba(14, 10, 10, 0) 100%);
-    border-top: 2px solid var(--dh-hud-accent);
-    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.55);
+    height: 190px;
+    background: linear-gradient(to top, rgba(10, 7, 5, 0.94) 0%, rgba(10, 7, 5, 0.9) 65%, rgba(10, 7, 5, 0) 100%);
+    border-top: 2px solid var(--dh-bronze-dark);
+    box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(167, 130, 74, 0.35);
     pointer-events: none;
 }
 
-#enhancedcombathud .portrait-hud,
-#enhancedcombathud .actions-container,
-#enhancedcombathud .ech-drawer {
-    border: 1px solid var(--dh-hud-gold);
-    background-color: var(--dh-hud-bg);
+/* the group (panel) */
+#enhancedcombathud .dh-panel {
+    background: linear-gradient(to bottom, var(--dh-bg-2), var(--dh-bg));
+    border: 1px solid var(--dh-bronze);
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
-/* long names must not be cut off in the portrait */
+/* the banner under each group: dark red, cream capitals */
+#enhancedcombathud .dh-panel [class*='title'],
+#enhancedcombathud .dh-panel [class*='label'] {
+    background: linear-gradient(to bottom, var(--dh-red), var(--dh-red-dark));
+    color: var(--dh-cream);
+    border-top: 1px solid var(--dh-bronze);
+    border-bottom: 1px solid var(--dh-bronze-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+}
+
+/* one tile */
+#enhancedcombathud .dh-btn {
+    background: linear-gradient(to bottom, #2c2119, #17110d);
+    border: 1px solid var(--dh-bronze);
+    border-radius: 5px;
+    color: var(--dh-cream);
+    text-transform: uppercase;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.75), 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+#enhancedcombathud .dh-btn:hover {
+    border-color: #e1c27e;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 10px rgba(225, 194, 126, 0.55);
+}
+#enhancedcombathud .dh-btn--psychic {
+    background: linear-gradient(to bottom, #4a3066, var(--dh-purple));
+    border-color: var(--dh-purple-edge);
+}
+#enhancedcombathud .dh-btn--reaction {
+    background: linear-gradient(to bottom, #3a2a22, #1d1511);
+}
+#enhancedcombathud .dh-btn img {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+/* movement squares */
+#enhancedcombathud [class*='movement'] [class*='box'],
+#enhancedcombathud [class*='movement'] [class*='cell'] {
+    background: var(--dh-blue);
+    box-shadow: 0 0 6px rgba(47, 168, 232, 0.7);
+}
+
+/* names must not be cut off in the portrait */
 #enhancedcombathud .portrait-hud .portrait-name,
 #enhancedcombathud .portrait-hud .name {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
     line-height: 1.1;
-    font-size: 0.95em;
+    color: var(--dh-cream);
 }

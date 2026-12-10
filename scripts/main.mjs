@@ -91,9 +91,13 @@ function defineHud(CoreHUD) {
 
     /** One button that runs `run()` when clicked */
     class DHButton extends Button {
-        constructor({ label, icon, run }) {
+        constructor({ label, icon, run, kind = 'action' }) {
             super();
-            this._dh = { label, icon, run };
+            this._dh = { label, icon, run, kind };
+        }
+        // own classes for the look (styles/argon.css); the Argon classes stay
+        get classes() {
+            return [...(super.classes ?? []), 'dh-btn', `dh-btn--${this._dh.kind}`];
         }
         get label() {
             return this._dh.label;
@@ -106,7 +110,7 @@ function defineHud(CoreHUD) {
         }
     }
 
-    const itemButtons = (actor, list) => list.map((i) => new DHButton({ label: i.name, icon: i.img, run: () => actor.rollItem(i.id) }));
+    const itemButtons = (actor, list, kind) => list.map((i) => new DHButton({ label: i.name, icon: i.img, kind, run: () => actor.rollItem(i.id) }));
 
     /**
      * Argon looks up the template of a panel by the name of its direct parent class, so every panel must extend ARGON.MAIN.ActionPanel
@@ -126,6 +130,16 @@ function defineHud(CoreHUD) {
         async _onSetChange() {},
     };
     const withoutCounters = (cls) => Object.defineProperties(cls.prototype, Object.getOwnPropertyDescriptors(noCounters)) && cls;
+    // own class on the panel for the look (styles/argon.css)
+    const withPanelClass = (cls) => {
+        Object.defineProperty(cls.prototype, 'classes', {
+            configurable: true,
+            get() {
+                return [...(Reflect.get(Object.getPrototypeOf(cls.prototype), 'classes', this) ?? ['actions-container']), 'dh-panel'];
+            },
+        });
+        return withoutCounters(cls);
+    };
 
     /** Weapon sets of Argon are not used (the weapon panel lists the drawn weapons); the base class needs these methods */
     class DHWeaponSets extends ARGON.WeaponSets {
@@ -141,7 +155,7 @@ function defineHud(CoreHUD) {
         }
         async _getButtons() {
             console.log('Dark Heresy 2e | Argon weapon panel buttons', weaponList(this.actor.items).length);
-            return itemButtons(this.actor, weaponList(this.actor.items));
+            return itemButtons(this.actor, weaponList(this.actor.items), 'weapon');
         }
     }
 
@@ -150,7 +164,7 @@ function defineHud(CoreHUD) {
             return tr('DH2ARGON.Panel.Psychic');
         }
         async _getButtons() {
-            return itemButtons(this.actor, psychicPowerList(this.actor.items).map((p) => ({ ...p, img: ICON.psychic })));
+            return itemButtons(this.actor, psychicPowerList(this.actor.items).map((p) => ({ ...p, img: ICON.psychic })), 'psychic');
         }
     }
 
@@ -163,7 +177,7 @@ function defineHud(CoreHUD) {
         async _getButtons() {
             const actor = this.actor;
             return REACTION_SKILLS.filter((k) => actor.system?.skills?.[k]).map(
-                (k) => new DHButton({ label: actor.system.skills[k].label, icon: ICON.reaction, run: () => actor.rollSkill(k) }),
+                (k) => new DHButton({ label: actor.system.skills[k].label, icon: ICON.reaction, kind: 'reaction', run: () => actor.rollSkill(k) }),
             );
         }
     }
@@ -178,10 +192,10 @@ function defineHud(CoreHUD) {
             }
             async _getButtons() {
                 const list = hud()?.actions()?.[kind] ?? [];
-                return list.map((a) => new DHButton({ label: a.name, icon: ICON[kind], run: () => hud().takeAction(this.actor, a.name) }));
+                return list.map((a) => new DHButton({ label: a.name, icon: ICON[kind], kind, run: () => hud().takeAction(this.actor, a.name) }));
             }
         }
-        return withoutCounters(DHActionsPanel);
+        return withPanelClass(DHActionsPanel);
     };
 
     /** Movement bar: the full move in metres, shown in grid squares */
@@ -199,7 +213,7 @@ function defineHud(CoreHUD) {
     CoreHUD.defineSupportedActorTypes(SUPPORTED_ACTOR_TYPES);
     CoreHUD.definePortraitPanel(DHPortraitPanel);
     CoreHUD.defineDrawerPanel(DHDrawerPanel);
-    const panels = [withoutCounters(DHWeaponPanel), withoutCounters(DHPsychicPanel), withoutCounters(DHReactionPanel)];
+    const panels = [withPanelClass(DHWeaponPanel), withPanelClass(DHPsychicPanel), withPanelClass(DHReactionPanel)];
     if (hud()) panels.splice(2, 0, actionPanel('half'), actionPanel('full'));
     CoreHUD.defineMainPanels(panels);
     CoreHUD.defineMovementHud(hud() ? MovementHud : null);

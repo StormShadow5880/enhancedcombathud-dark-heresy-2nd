@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>HUD preview (mock)</title>
+<link rel="stylesheet" href="../styles/argon.css">
+<style>
+  body { margin:0; height:260px; background: radial-gradient(circle at 30% 20%, #5a2a1c, #1b0d0b 70%); font-family: Georgia, serif; position:relative; overflow:hidden; }
+  #enhancedcombathud { position:absolute; left:0; right:0; bottom:0; height:190px; }
+  #enhancedcombathud::before { position:absolute; }
+  .row { position:absolute; left:14px; bottom:18px; display:flex; gap:10px; align-items:flex-end; }
+  .portrait-hud { width:150px; height:150px; border:1px solid var(--dh-bronze); border-radius:4px; background:linear-gradient(#2a2a35,#101018); position:relative; color:var(--dh-cream); }
+  .portrait-hud .name { text-align:center; padding:4px; font-size:14px; }
+  .stats { position:absolute; bottom:0; left:0; right:0; display:flex; }
+  .stats div { flex:1; text-align:center; font-size:11px; background:#1a1310; border:1px solid var(--dh-bronze-dark); padding:2px 0; }
+  .move { display:flex; flex-direction:column; gap:5px; justify-content:center; height:150px; }
+  .move .movement-box { width:12px; height:12px; }
+  .panel-wrap { display:flex; flex-direction:column; }
+  .dh-panel { padding:6px 6px 0; }
+  .tiles { display:flex; gap:6px; padding-bottom:6px; }
+  .dh-btn { width:64px; height:78px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; text-align:center; gap:6px; }
+  .dh-btn .ico { font-size:26px; }
+  .action-panel-title { text-align:center; font-size:12px; padding:3px 6px; margin:0 -6px; }
+</style></head>
+<body>
+<div id="enhancedcombathud">
+  <div class="row">
+    <div class="portrait-hud"><div class="name portrait-name">New Aure</div>
+      <div class="stats"><div style="color:#e05a4a">Wounds<br>11/16</div><div style="color:#e2b84a">Fate<br>3/3</div><div>Fatigue<br>1/9</div></div></div>
+    <div class="move"><span class="movement-box" style="background:var(--dh-blue)"></span><span class="movement-box" style="background:var(--dh-blue)"></span><span class="movement-box" style="background:var(--dh-blue)"></span><span class="movement-box" style="background:var(--dh-blue)"></span><span class="movement-box" style="background:var(--dh-blue)"></span></div>
+    <div class="panel-wrap"><div class="dh-panel"><div class="tiles"><div class="dh-btn dh-btn--weapon"><span class="ico">⚔</span>CHAIN SWORD</div></div><div class="action-panel-title">Weapons</div></div></div>
+    <div class="panel-wrap"><div class="dh-panel"><div class="tiles">
+      <div class="dh-btn dh-btn--psychic"><span class="ico">✺</span>INVIGOURATE</div><div class="dh-btn dh-btn--psychic"><span class="ico">✺</span>IRON ARM</div><div class="dh-btn dh-btn--psychic"><span class="ico">✺</span>SHAPE FLESH</div><div class="dh-btn dh-btn--psychic"><span class="ico">✺</span>SMITE</div><div class="dh-btn dh-btn--psychic"><span class="ico">✺</span>INFERNO</div></div><div class="action-panel-title">Psychic Powers</div></div></div>
+    <div class="panel-wrap"><div class="dh-panel"><div class="tiles">
+      <div class="dh-btn dh-btn--half"><span class="ico">◎</span>AIM</div><div class="dh-btn dh-btn--half"><span class="ico">⚡</span>FEINT</div><div class="dh-btn dh-btn--half"><span class="ico">✥</span>MANOEUVRE</div><div class="dh-btn dh-btn--half"><span class="ico">⌛</span>READY</div><div class="dh-btn dh-btn--half"><span class="ico">⚔</span>STANDARD ATTACK</div></div><div class="action-panel-title">Half Actions – 1 Half Action left</div></div></div>
+    <div class="panel-wrap"><div class="dh-panel"><div class="tiles">
+      <div class="dh-btn dh-btn--reaction"><span class="ico">⛨</span>DODGE</div><div class="dh-btn dh-btn--reaction"><span class="ico">⛨</span>PARRY</div></div><div class="action-panel-title">Reactions (1/1)</div></div></div>
+  </div>
+</div>
+</body></html>
