@@ -102,29 +102,26 @@ function defineHud(CoreHUD) {
 
     const itemButtons = (actor, list) => list.map((i) => new DHButton({ label: i.name, icon: i.img, run: () => actor.rollItem(i.id) }));
 
-    /** Panel without Argon's action counters: the action account of the system does the counting */
-    class DHPanel extends ARGON.MAIN.ActionPanel {
+    /**
+     * Argon looks up the template of a panel by the name of its direct parent class, so every panel must extend ARGON.MAIN.ActionPanel
+     * itself (an intermediate class "DHPanel" made Argon look for DHPanel.hbs). The shared parts are copied onto the prototypes instead.
+     * No Argon action counters: the action account of the system does the counting.
+     */
+    const noCounters = {
         get maxActions() {
             return null;
-        }
+        },
         get currentActions() {
             return null;
-        }
+        },
         // Argon calls these on every actor update / new round / weapon set change; without counters there is nothing to update
-        updateActionUse() {}
-        async _onNewRound() {}
-        async _onSetChange() {}
-    }
+        updateActionUse() {},
+        async _onNewRound() {},
+        async _onSetChange() {},
+    };
+    const withoutCounters = (cls) => Object.defineProperties(cls.prototype, Object.getOwnPropertyDescriptors(noCounters)) && cls;
 
-    /** Weapon sets of Argon are not used (the weapon panel lists the drawn weapons); the base class needs these methods */
-    class DHWeaponSets extends ARGON.WeaponSets {
-        async getDefaultSets() {
-            return { 1: { primary: null, secondary: null }, 2: { primary: null, secondary: null }, 3: { primary: null, secondary: null } };
-        }
-        async _onSetChange() {}
-    }
-
-    class DHWeaponPanel extends DHPanel {
+    class DHWeaponPanel extends ARGON.MAIN.ActionPanel {
         get label() {
             return tr('DH2ARGON.Panel.Weapons');
         }
@@ -134,7 +131,7 @@ function defineHud(CoreHUD) {
         }
     }
 
-    class DHPsychicPanel extends DHPanel {
+    class DHPsychicPanel extends ARGON.MAIN.ActionPanel {
         get label() {
             return tr('DH2ARGON.Panel.Psychic');
         }
@@ -143,7 +140,7 @@ function defineHud(CoreHUD) {
         }
     }
 
-    class DHReactionPanel extends DHPanel {
+    class DHReactionPanel extends ARGON.MAIN.ActionPanel {
         get label() {
             return tr('DH2ARGON.Panel.Reactions');
         }
@@ -158,7 +155,7 @@ function defineHud(CoreHUD) {
     CoreHUD.defineSupportedActorTypes(SUPPORTED_ACTOR_TYPES);
     CoreHUD.definePortraitPanel(DHPortraitPanel);
     CoreHUD.defineDrawerPanel(DHDrawerPanel);
-    CoreHUD.defineMainPanels([DHWeaponPanel, DHPsychicPanel, DHReactionPanel]);
+    CoreHUD.defineMainPanels([withoutCounters(DHWeaponPanel), withoutCounters(DHPsychicPanel), withoutCounters(DHReactionPanel)]);
     CoreHUD.defineMovementHud(null);
     CoreHUD.defineWeaponSets(DHWeaponSets);
 }
