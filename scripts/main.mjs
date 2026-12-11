@@ -251,10 +251,12 @@ function defineHud(CoreHUD) {
      * Combat actions: the buttons take the action from the action account of the system (game.dh.hud). With submenus: ONE panel with the
      * tiles "Half Actions" and "Full Actions"; without: one flat panel per kind.
      */
+    const SHOWN_ACTIONS = ['Defensive Stance'];
     const actionEntries = (actor, kind) => {
         const list = hud()?.actions()?.[kind] ?? [];
         // with the aim state of the system (hud API 2) "Aim" becomes Aim +10 (half) / +20 (full); the plain variable entry goes away
-        const aim = hud()?.aim ? list.filter((a) => a.name !== 'Aim') : list;
+        // Gabor's list: only the actions that change a state, value or equipment stay; the others (attacks run through the weapon tiles) are hidden
+        const aim = hud()?.aim ? list.filter((a) => SHOWN_ACTIONS.includes(a.name)) : list;
         const entries = aim.map((a) => ({ label: a.name, icon: ICON[kind], run: () => hud().takeAction(actor, a.name) }));
         if (hud()?.aim) entries.push({ label: tr(`DH2ARGON.Handling.Aim${kind === 'half' ? 10 : 20}`), icon: ICON[kind], run: () => hud().aim(actor, kind) });
         return entries.sort((a, b) => a.label.localeCompare(b.label));
