@@ -16,7 +16,19 @@
       "Reactions": "Reaktionen",
       "Half": "Halbaktionen",
       "Full": "Volle Aktionen",
-      "Actions": "Aktionen"
+      "Actions": "Aktionen",
+      "Handling": "Handhabung"
+    },
+    "Handling": {
+      "Aim10": "Zielen (+10)",
+      "Aim20": "Zielen (+20)",
+      "Reload": "Nachladen: {name}",
+      "ClearJam": "Ladehemmung beheben: {name}",
+      "Draw": "Ziehen: {name}",
+      "Holster": "Wegstecken: {name}",
+      "Prone": "Hinwerfen",
+      "Stand": "Aufstehen",
+      "Fate": "Schicksalspunkt einsetzen"
     }
   }
 }

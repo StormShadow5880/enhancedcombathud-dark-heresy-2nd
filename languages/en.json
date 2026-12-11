@@ -16,7 +16,19 @@
       "Reactions": "Reactions",
       "Half": "Half Actions",
       "Full": "Full Actions",
-      "Actions": "Actions"
+      "Actions": "Actions",
+      "Handling": "Handling"
+    },
+    "Handling": {
+      "Aim10": "Aim (+10)",
+      "Aim20": "Aim (+20)",
+      "Reload": "Reload {name}",
+      "ClearJam": "Clear jam: {name}",
+      "Draw": "Draw {name}",
+      "Holster": "Holster {name}",
+      "Prone": "Drop prone",
+      "Stand": "Stand up",
+      "Fate": "Spend Fate point"
     }
   }
 }

@@ -13,7 +13,7 @@ import {
     weaponList,
 } from './argon-view.mjs';
 
-const tr = (key) => game.i18n.localize(key);
+const tr = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
 /** Interface of the system (game.dh.hud); missing in an older system version */
 const hud = () => game.dh?.hud ?? null;
@@ -251,8 +251,30 @@ function defineHud(CoreHUD) {
      * Combat actions: the buttons take the action from the action account of the system (game.dh.hud). With submenus: ONE panel with the
      * tiles "Half Actions" and "Full Actions"; without: one flat panel per kind.
      */
-    const actionEntries = (actor, kind) =>
-        (hud()?.actions()?.[kind] ?? []).map((a) => ({ label: a.name, icon: ICON[kind], run: () => hud().takeAction(actor, a.name) }));
+    const actionEntries = (actor, kind) => {
+        const list = hud()?.actions()?.[kind] ?? [];
+        // with the aim state of the system (hud API 2) "Aim" becomes Aim +10 (half) / +20 (full); the plain variable entry goes away
+        const aim = hud()?.aim ? list.filter((a) => a.name !== 'Aim') : list;
+        const entries = aim.map((a) => ({ label: a.name, icon: ICON[kind], run: () => hud().takeAction(actor, a.name) }));
+        if (hud()?.aim) entries.push({ label: tr(`DH2ARGON.Handling.Aim${kind === 'half' ? 10 : 20}`), icon: ICON[kind], run: () => hud().aim(actor, kind) });
+        return entries.sort((a, b) => a.label.localeCompare(b.label));
+    };
+    /** Weapon handling, posture and Fate (hud API 2; each entry books its action in the action account of the system) */
+    const handlingEntries = (actor) => {
+        const api = hud();
+        if (!api?.weapons) return [];
+        const entries = [];
+        for (const w of api.weapons(actor)) {
+            if (w.canReload) entries.push({ label: tr('DH2ARGON.Handling.Reload', { name: w.name }), icon: ICON.half, run: () => api.reload(actor, w.id) });
+            if (w.jammed) entries.push({ label: tr('DH2ARGON.Handling.ClearJam', { name: w.name }), icon: ICON.full, run: () => api.clearJam(actor, w.id) });
+            const label = tr(w.equipped ? 'DH2ARGON.Handling.Holster' : 'DH2ARGON.Handling.Draw', { name: w.name });
+            entries.push({ label, icon: ICON.half, run: () => api.toggleWeapon(actor, w.id) });
+        }
+        const prone = api.isProne(actor);
+        entries.push({ label: tr(prone ? 'DH2ARGON.Handling.Stand' : 'DH2ARGON.Handling.Prone'), icon: ICON.half, run: () => api.setProne(actor, !prone) });
+        entries.push({ label: tr('DH2ARGON.Handling.Fate'), icon: ICON.full, run: () => api.spendFate(actor) });
+        return entries;
+    };
     const accountText = (actor) => {
         const a = hud()?.account(actor);
         return a?.enabled && a.active ? a.text : '';
@@ -276,6 +298,16 @@ function defineHud(CoreHUD) {
             return ['half', 'full'].flatMap((kind) =>
                 submenuOrFlat({ label: tr(`DH2ARGON.Panel.${kind === 'half' ? 'Half' : 'Full'}`), icon: ICON[kind], kind, entries: actionEntries(this.actor, kind) }),
             );
+        }
+    }
+
+    class DHHandlingPanel extends ARGON.MAIN.ActionPanel {
+        get label() {
+            return tr('DH2ARGON.Panel.Handling');
+        }
+        async _getButtons() {
+            const entries = handlingEntries(this.actor);
+            return entries.length ? submenuOrFlat({ label: tr('DH2ARGON.Panel.Handling'), icon: ICON.half, kind: 'handling', entries }) : [];
         }
     }
 
@@ -309,6 +341,7 @@ function defineHud(CoreHUD) {
     const refresh = foundry.utils.debounce(() => ui.ARGON?.refresh?.(), 150);
     Hooks.on('updateCombatant', refresh);
     Hooks.on('updateCombat', refresh);
+    for (const h of ['updateItem', 'createActiveEffect', 'deleteActiveEffect']) Hooks.on(h, refresh);
 
     CoreHUD.defineSupportedActorTypes(SUPPORTED_ACTOR_TYPES);
     CoreHUD.definePortraitPanel(DHPortraitPanel);
@@ -319,6 +352,7 @@ function defineHud(CoreHUD) {
         withPanelClass(DHReactionPanel, () => false, null, true),
     ];
     if (hud()) panels.splice(2, 0, ...(canSubmenu ? [withPanelClass(DHActionsPanel, () => false, 'dh-panel--actions', true)] : [flatActionPanel('half'), flatActionPanel('full')]));
+    if (hud()?.weapons) panels.push(withPanelClass(DHHandlingPanel, (a) => !handlingEntries(a).length));
     CoreHUD.defineMainPanels(panels);
     CoreHUD.defineMovementHud(hud() ? MovementHud : null);
     CoreHUD.defineWeaponSets(DHWeaponSets);
