@@ -17,7 +17,8 @@
       "Half": "Half Actions",
       "Full": "Full Actions",
       "Actions": "Actions",
-      "Handling": "Handling"
+      "Handling": "Handling",
+      "EndTurn": "Turn"
     },
     "Handling": {
       "Aim10": "Aim (+10)",
@@ -30,6 +31,11 @@
       "Stand": "Stand up",
       "Fate": "Spend Fate point",
       "FirstAid": "First Aid"
+    },
+    "EndTurn": {
+      "Button": "Next Turn",
+      "NoCombat": "There is no running combat.",
+      "NotYourTurn": "It is not this character's turn."
     }
   }
 }

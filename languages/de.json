@@ -17,7 +17,8 @@
       "Half": "Halbaktionen",
       "Full": "Volle Aktionen",
       "Actions": "Aktionen",
-      "Handling": "Handhabung"
+      "Handling": "Handhabung",
+      "EndTurn": "Zug"
     },
     "Handling": {
       "Aim10": "Zielen (+10)",
@@ -30,6 +31,11 @@
       "Stand": "Aufstehen",
       "Fate": "Schicksalspunkt einsetzen",
       "FirstAid": "Erste Hilfe"
+    },
+    "EndTurn": {
+      "Button": "Nächster Zug",
+      "NoCombat": "Es läuft kein Kampf.",
+      "NotYourTurn": "Dieser Charakter ist nicht am Zug."
     }
   }
 }

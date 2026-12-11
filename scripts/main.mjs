@@ -314,6 +314,29 @@ function defineHud(CoreHUD) {
         }
     }
 
+    /** Fixed "Next Turn" button at the far right: ends the turn of the character whose turn it is (the GM may end any turn) */
+    class DHEndTurnPanel extends ARGON.MAIN.ActionPanel {
+        get label() {
+            return tr('DH2ARGON.Panel.EndTurn');
+        }
+        async _getButtons() {
+            const actor = this.actor;
+            return [
+                new DHButton({
+                    label: tr('DH2ARGON.EndTurn.Button'),
+                    icon: 'icons/svg/clockwork.svg',
+                    kind: 'endturn',
+                    run: async () => {
+                        const combat = game.combat;
+                        if (!combat?.started) return ui.notifications.info(tr('DH2ARGON.EndTurn.NoCombat'));
+                        if (combat.combatant?.actor?.id !== actor.id && !game.user.isGM) return ui.notifications.info(tr('DH2ARGON.EndTurn.NotYourTurn'));
+                        await combat.nextTurn();
+                    },
+                }),
+            ];
+        }
+    }
+
     const flatActionPanel = (kind) => {
         class DHFlatActionsPanel extends ARGON.MAIN.ActionPanel {
             get label() {
@@ -356,6 +379,7 @@ function defineHud(CoreHUD) {
     ];
     if (hud()) panels.splice(2, 0, ...(canSubmenu ? [withPanelClass(DHActionsPanel, () => false, 'dh-panel--actions', true)] : [flatActionPanel('half'), flatActionPanel('full')]));
     if (hud()?.weapons) panels.push(withPanelClass(DHHandlingPanel, (a) => !handlingEntries(a).length));
+    panels.push(withPanelClass(DHEndTurnPanel, () => false, 'dh-panel--endturn'));
     CoreHUD.defineMainPanels(panels);
     CoreHUD.defineMovementHud(hud() ? MovementHud : null);
     CoreHUD.defineWeaponSets(DHWeaponSets);
