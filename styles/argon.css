@@ -25,6 +25,7 @@
     z-index: -1;
     box-sizing: border-box;
     background: #120d0a;
+    background-clip: padding-box; /* nothing under the frame: its corners and edges are transparent */
     border: 46px solid transparent;
     border-image: url('../assets/frames/panel.png') 34 fill / 46px / 0 stretch;
     filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
@@ -69,6 +70,7 @@ body:has(.features-container.show) #core-hud::after {
 #core-hud .action-element.dh-btn {
     box-sizing: border-box;
     background-color: #1a130e;
+    background-clip: padding-box;
     background-origin: content-box;
     border: 22px solid transparent;
     border-image: url('../assets/frames/button.png') 20 fill / 22px / 0 stretch;
@@ -101,6 +103,7 @@ body:has(.features-container.show) #core-hud::after {
 .dh-submenu {
     box-sizing: border-box;
     background: #17110d;
+    background-clip: padding-box;
     border: 26px solid transparent;
     border-image: url('../assets/frames/panel.png') 34 fill / 26px / 0 stretch;
 }
