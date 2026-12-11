@@ -330,6 +330,7 @@ function defineHud(CoreHUD) {
                         const combat = game.combat;
                         if (!combat?.started) return ui.notifications.info(tr('DH2ARGON.EndTurn.NoCombat'));
                         if (combat.combatant?.actor?.id !== actor.id && !game.user.isGM) return ui.notifications.info(tr('DH2ARGON.EndTurn.NotYourTurn'));
+                        await hud()?.announce?.(actor, 'endTurn');
                         await combat.nextTurn();
                     },
                 }),
