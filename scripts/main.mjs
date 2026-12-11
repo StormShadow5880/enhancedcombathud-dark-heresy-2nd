@@ -272,6 +272,7 @@ function defineHud(CoreHUD) {
         }
         const prone = api.isProne(actor);
         entries.push({ label: tr(prone ? 'DH2ARGON.Handling.Stand' : 'DH2ARGON.Handling.Prone'), icon: ICON.half, run: () => api.setProne(actor, !prone) });
+        if (api.firstAid) entries.push({ label: tr('DH2ARGON.Handling.FirstAid'), icon: 'icons/svg/regen.svg', run: () => api.firstAid(actor) });
         entries.push({ label: tr('DH2ARGON.Handling.Fate'), icon: ICON.full, run: () => api.spendFate(actor) });
         return entries;
     };

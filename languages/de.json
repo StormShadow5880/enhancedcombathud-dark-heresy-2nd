@@ -28,7 +28,8 @@
       "Holster": "Wegstecken: {name}",
       "Prone": "Hinwerfen",
       "Stand": "Aufstehen",
-      "Fate": "Schicksalspunkt einsetzen"
+      "Fate": "Schicksalspunkt einsetzen",
+      "FirstAid": "Erste Hilfe"
     }
   }
 }

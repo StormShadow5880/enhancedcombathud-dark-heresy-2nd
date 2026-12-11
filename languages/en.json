@@ -28,7 +28,8 @@
       "Holster": "Holster {name}",
       "Prone": "Drop prone",
       "Stand": "Stand up",
-      "Fate": "Spend Fate point"
+      "Fate": "Spend Fate point",
+      "FirstAid": "First Aid"
     }
   }
 }
