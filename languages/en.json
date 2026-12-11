@@ -36,6 +36,12 @@
       "Button": "Next Turn",
       "NoCombat": "There is no running combat.",
       "NotYourTurn": "It is not this character's turn."
+    },
+    "Settings": {
+      "OwnLook": {
+        "Name": "Own Dark Heresy look",
+        "Hint": "Draws the HUD with the frames of this module (made for the classic Argon layout). Off: the layout of Argon itself (e.g. Compact)."
+      }
     }
   }
 }
