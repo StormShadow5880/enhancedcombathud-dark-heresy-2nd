@@ -28,20 +28,6 @@ const ICON = {
     parry: `${ASSETS}/parry.png`,
 };
 
-const MODULE = 'enhancedcombathud-dark-heresy-2nd';
-Hooks.once('init', () => {
-    game.settings.register(MODULE, 'ownLook', {
-        name: 'DH2ARGON.Settings.OwnLook.Name',
-        hint: 'DH2ARGON.Settings.OwnLook.Hint',
-        scope: 'client',
-        config: true,
-        type: Boolean,
-        default: false,
-        onChange: (v) => document.body.classList.toggle('dh-own-look', v),
-    });
-});
-Hooks.once('ready', () => document.body.classList.toggle('dh-own-look', game.settings.get(MODULE, 'ownLook')));
-
 export const ARGON_MODULE_ID = 'enhancedcombathud';
 
 Hooks.on('argonInit', (CoreHUD) => {

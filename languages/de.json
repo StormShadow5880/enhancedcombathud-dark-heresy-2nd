@@ -36,12 +36,6 @@
       "Button": "Nächster Zug",
       "NoCombat": "Es läuft kein Kampf.",
       "NotYourTurn": "Dieser Charakter ist nicht am Zug."
-    },
-    "Settings": {
-      "OwnLook": {
-        "Name": "Eigenes Dark-Heresy-Aussehen",
-        "Hint": "Zeichnet das HUD mit den Rahmen dieses Moduls (gebaut für das klassische Argon-Layout). Aus: das Layout von Argon selbst (z. B. Compact)."
-      }
     }
   }
 }
