@@ -72,13 +72,14 @@ function defineHud(CoreHUD) {
 
         get categories() {
             const actor = this.actor;
-            const row = (label, value, onClick) => [{ label, onClick }, { label: String(value), onClick }];
+            // Argon wants `buttons`: DrawerButton objects, each with one entry per column ({ label, onClick }); a click rolls
+            const row = (label, value, onClick) => new ARGON.DRAWER.DrawerButton([{ label, onClick }, { label: String(value), onClick }]);
             return [
                 {
                     gridCols: '7fr 2fr',
                     captions: [{ label: tr('DH2ARGON.Drawer.Characteristics') }, { label: '' }],
                     align: ['left', 'right'],
-                    rows: characteristicList(actor?.system?.characteristics).map((c) =>
+                    buttons: characteristicList(actor?.system?.characteristics).map((c) =>
                         row(c.label, c.total, () => actor.rollCharacteristic(c.key)),
                     ),
                 },
@@ -86,7 +87,7 @@ function defineHud(CoreHUD) {
                     gridCols: '7fr 2fr',
                     captions: [{ label: tr('DH2ARGON.Drawer.Skills') }, { label: '' }],
                     align: ['left', 'right'],
-                    rows: skillList(actor?.system?.skills).map((s) =>
+                    buttons: skillList(actor?.system?.skills).map((s) =>
                         row(s.label, s.target, () => actor.rollSkill(s.key, s.spec ?? undefined)),
                     ),
                 },
@@ -170,11 +171,12 @@ function defineHud(CoreHUD) {
      * No Argon action counters: the action account of the system does the counting.
      */
     const noCounters = {
+        // 0, not null: Argon draws one pip (a diamond) for null, and updateActionUse() below, which would remove it, does nothing
         get maxActions() {
-            return null;
+            return 0;
         },
         get currentActions() {
-            return null;
+            return 0;
         },
         // Argon calls these on every actor update / new round / weapon set change; without counters there is nothing to update
         updateActionUse() {},
